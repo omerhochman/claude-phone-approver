@@ -182,10 +182,11 @@ fi
 
 if [ "$SKIP_CONFIG" -eq 0 ]; then
   TOPIC="cra-$(openssl rand -hex 16)"
+  MAC_HOSTNAME="$(scutil --get LocalHostName).local"
   cat > "$CONFIG_FILE" << JSONEOF
 {
   "topic": "$TOPIC",
-  "ntfyServer": "http://localhost:$NTFY_PORT",
+  "ntfyServer": "http://${MAC_HOSTNAME}:$NTFY_PORT",
   "timeout": 120,
   "planTimeout": 300,
   "autoApprove": [],
