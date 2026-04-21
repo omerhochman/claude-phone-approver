@@ -6,6 +6,7 @@ services:
       - "8090:80"
     volumes:
       - ntfy-data:/var/lib/ntfy
+      - ./ntfy/server.yml:/etc/ntfy/server.yml:ro
     restart: unless-stopped
 
 volumes:

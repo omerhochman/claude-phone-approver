@@ -1,0 +1,2 @@
+base-url: "http://omer1.local:8090"
+upstream-base-url: "https://ntfy.sh"
