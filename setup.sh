@@ -132,7 +132,17 @@ if [ ! -w "$CLAUDE_DIR" ]; then
 fi
 success "~/.claude is writable"
 
-# ── 8. Start ntfy ────────────────────────────────────────────────────────────
+# ── 8. Generate ntfy config ──────────────────────────────────────────────────
+info "Generating ntfy server config..."
+MAC_HOSTNAME="$(scutil --get LocalHostName).local"
+mkdir -p "$SCRIPT_DIR/ntfy"
+cat > "$SCRIPT_DIR/ntfy/server.yml" << YMLAEOF
+base-url: "http://${MAC_HOSTNAME}:${NTFY_PORT}"
+upstream-base-url: "https://ntfy.sh"
+YMLAEOF
+success "ntfy config generated for $MAC_HOSTNAME"
+
+# ── 9. Start ntfy ────────────────────────────────────────────────────────────
 info "Starting ntfy container..."
 cd "$SCRIPT_DIR"
 docker compose up -d
@@ -150,7 +160,7 @@ for i in $(seq 1 20); do
   fi
 done
 
-# ── 9. Install claude-remote-approver ────────────────────────────────────────
+# ── 10. Install claude-remote-approver ───────────────────────────────────────
 info "Installing claude-remote-approver..."
 if npm list -g claude-remote-approver --depth=0 &>/dev/null 2>&1; then
   success "claude-remote-approver already installed"
@@ -160,7 +170,7 @@ else
   success "claude-remote-approver installed"
 fi
 
-# ── 10. Write config (skip if already pointing to our ntfy) ──────────────────
+# ── 11. Write config (skip if already pointing to our ntfy) ─────────────────
 info "Configuring claude-remote-approver..."
 SKIP_CONFIG=0
 
@@ -199,7 +209,7 @@ JSONEOF
   success "Config written (topic: $TOPIC)"
 fi
 
-# ── 11. Install Claude Code hook ─────────────────────────────────────────────
+# ── 12. Install Claude Code hook ─────────────────────────────────────────────
 info "Installing Claude Code hook..."
 if ! command -v claude-remote-approver &>/dev/null; then
   die "claude-remote-approver command not found after install.\n  Check your PATH includes npm's global bin directory."
@@ -209,7 +219,7 @@ claude-remote-approver enable \
   || die "Failed to install hook.\n  Make sure Claude Code is installed: https://claude.ai/code"
 success "Hook installed in ~/.claude/settings.json"
 
-# ── 12. Done — print subscription info ───────────────────────────────────────
+# ── 13. Done — print subscription info ───────────────────────────────────────
 TOPIC=$(python3 -c "import json; print(json.load(open('$CONFIG_FILE'))['topic'])" 2>/dev/null || echo "")
 LOCAL_IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo "YOUR_MAC_LOCAL_IP")
 TAILSCALE_IP=$(tailscale ip -4 2>/dev/null || echo "")
